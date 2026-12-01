@@ -76,6 +76,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.ci("full", expected=2)["engineering_release"], "BLOCKED")
         self.assertEqual(self.ci("selftest")["engineering_release"], "NOT_EVALUATED")
 
+    def test_pending_requirement_has_visible_blocked_action(self):
+        self.plan.update(stages=[], pending_requirements={"SAMPLE": "Define the arm architecture."})
+        self.freeze_plan()
+        summary = self.ci("full", expected=2)
+        self.assertEqual(summary["requirements"], {"SAMPLE": "BLOCKED"})
+        self.assertEqual(summary["checks"][-1]["next_action"], "Define the arm architecture.")
+
     def test_solver_exit_zero_cannot_override_failure(self):
         self.assertEqual(self.ci("full", expected=1, FIXTURE_STATUS="FAIL")["engineering_release"], "FAIL")
 

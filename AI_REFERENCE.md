@@ -1,6 +1,7 @@
 # Verification reference
 
 - `docs/design_inputs.md` records RobotArm design decisions that still need physical targets and evidence. Joint arrangement determines which kinematics and tests apply.
+- `docs/requirements.md` specifies the 200 mm cube, 200 g payload and evidence required for the printable arm, electronics, BOM and FEA.
 - The approved scope and requirement-to-check mapping live in `config/verification.json`. The hash in `config/requirements.sha256` records which plan was reviewed.
 - `scripts/run_ci.py` is the local and hosted entry point. Run `selftest` before project stages. Run `full` for a fresh execution. Use `audit` for retained results after a full run.
 - `scripts/ci_support.py` provides common evidence, command, and result validation.

@@ -1,5 +1,28 @@
 {
-  "requirements": {},
+  "requirements": {
+    "RA01": "Document the selected two independent joint axes and coordinate frames",
+    "RA02": "Operate within a 200 x 200 x 200 mm cube as specified",
+    "RA03": "Support a 0.200 kg payload throughout the usable motion",
+    "RA04": "Specify servos and all operating electronics with compatible power",
+    "RA05": "Provide an itemized sourced bill of materials",
+    "RA06": "Supply printable STL files and print instructions for every FDM part",
+    "RA07": "Document mechanical assembly and wiring placement",
+    "RA08": "Provide a reproducible FEA under the payload and governing loads",
+    "RA09": "Verify mechanical, electrical and operational compatibility",
+    "RA10": "Retain source CAD, calculations and verifiable engineering evidence"
+  },
   "stages": [],
-  "physical_records": {}
+  "physical_records": {},
+  "pending_requirements": {
+    "RA01": "Select joint arrangement and define the joint axes.",
+    "RA02": "Define the cube origin and prove the arm motion stays within its boundaries.",
+    "RA03": "Specify the end effector, moving masses and worst-case torque at the payload.",
+    "RA04": "Choose sourced servo, controller, supply and wiring parts.",
+    "RA05": "Create a priced BOM with manufacturer part numbers and source links.",
+    "RA06": "Generate, verify and document all printable STL files.",
+    "RA07": "Create an exploded assembly and wiring diagram with connectors and pinout.",
+    "RA08": "Execute and archive an FEA with input models, loads, results and mesh check.",
+    "RA09": "Check electrical current, servo travel, cable clearance and physical assembly.",
+    "RA10": "Retain parametric CAD, calculations, versions and an evidence trail."
+  }
 }

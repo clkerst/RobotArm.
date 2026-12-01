@@ -1,10 +1,10 @@
 # RobotArm v1
 
-This repository is the starting point for a two degree of freedom robotic arm. The mechanism, payload, reach, mounting, actuators, power, and safety limits will be specified in the project requirements before numerical or physical acceptance is claimed. The reusable verification system is ready for those stages.
+This repository is the starting point for a two degree of freedom robotic arm operating within a 200 × 200 × 200 mm cube and carrying a 200 g payload. The joint axes, mounting, actuators, power, and operating limits will be specified before numerical or physical acceptance is claimed.
 
 The design decisions still needed are tracked in `docs/design_inputs.md`. Start with joint arrangement, then reach and payload, and only then size parts and select actuators.
 
-The verification framework was adapted from [alaiedrivegpt-png/test v1](https://github.com/alaiedrivegpt-png/test/tree/f0de2cf7310b5e7470b030cf3984fa37c398f59c). The configuration currently has no numerical design requirements.
+The verification framework was adapted from [alaiedrivegpt-png/test v1](https://github.com/alaiedrivegpt-png/test/tree/f0de2cf7310b5e7470b030cf3984fa37c398f59c). The ten current requirements and their concrete next actions are recorded in `config/verification.json`. They report BLOCKED until their verification evidence is implemented.
 
 ## Setup
 
@@ -25,12 +25,13 @@ The current design plan gives `full` a BLOCKED verdict and exit 2. A healthy `se
 
 ## Configure for a project
 
-1. Add stable requirement IDs and descriptions under `requirements` in `config/verification.json`.
+1. Revise stable requirement IDs and descriptions under `requirements` in `config/verification.json`.
 2. For each automated stage, set `id`, `command` (an argument array), `inputs` (relative source and data paths), and `requirements`. Use `{python}` for the same Python interpreter as the CI runner. Optionally set `timeout_s`.
 3. For measured or inspected gates, add a record name mapped to requirement IDs under `physical_records`, then enter genuine records in `config/physical_acceptance.json`.
-4. After reviewing the new plan, freeze it with `python3 scripts/freeze_requirements.py` and commit both files.
-5. Run `python3 scripts/run_ci.py --mode full` to produce fresh results. Use `--mode audit` to verify retained stage results against their original inputs, without rerunning the stage. The test-system check always runs.
-6. Inspect `results/ci_summary.json`, `results/requirement_matrix.md`, `results/next_iteration.md`, and the timestamped log. Local `results/` and `logs/` are generated and excluded from Git.
+4. Unimplemented requirements belong in `pending_requirements` with an explicit next action. Remove each pending entry when its automated or physical check is ready.
+5. After reviewing the new plan, freeze it with `python3 scripts/freeze_requirements.py` and commit both files.
+6. Run `python3 scripts/run_ci.py --mode full` to produce fresh results. Use `--mode audit` to verify retained stage results against their original inputs, without rerunning the stage. The test-system check always runs.
+7. Inspect `results/ci_summary.json`, `results/requirement_matrix.md`, `results/next_iteration.md`, and the timestamped log. Local `results/` and `logs/` are generated and excluded from Git.
 
 A stage is launched from the repository root with `CI_RESULT_PATH` pointing to a unique JSON file. It must write that exact path. Its result needs `execution_complete: true`, a nonempty `checks` list, and `input_hashes` containing each configured input. Every check has a unique `id`, mapped `requirements`, `status` of `PASS`, `FAIL`, `BLOCKED`, or `ERROR`, and a `message`. A nonpassing check needs `next_action`. If it names `evidence`, the evidence path must occur in `input_hashes` or `artifact_hashes`. Relative paths refer to repository files. The runner rejects missing, unrefreshed, or altered evidence.
 

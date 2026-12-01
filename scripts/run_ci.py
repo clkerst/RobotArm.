@@ -22,8 +22,11 @@ CORE = ["scripts/run_ci.py", "scripts/ci_support.py"]
 def read_config(root):
     cfg = json.loads((root / CONFIG).read_text())
     reqs, stages, physical = (cfg[k] for k in ("requirements", "stages", "physical_records"))
-    if not isinstance(reqs, dict) or not isinstance(stages, list) or not isinstance(physical, dict):
+    pending = cfg.get("pending_requirements", {})
+    if not isinstance(reqs, dict) or not isinstance(stages, list) or not isinstance(physical, dict) or not isinstance(pending, dict):
         raise ValueError("Invalid verification configuration")
+    if set(pending) - set(reqs) or any(not isinstance(action, str) or not action.strip() for action in pending.values()):
+        raise ValueError("Pending requirements need registered IDs and next actions")
     if any(not isinstance(title, str) or not title.strip() for title in reqs.values()):
         raise ValueError("Every requirement needs a title")
     for key in [*reqs, *physical, *(s["id"] for s in stages)]:
@@ -31,7 +34,7 @@ def read_config(root):
             raise ValueError(f"Invalid identifier: {key!r}")
     if len(stages) != len({s["id"] for s in stages}):
         raise ValueError("Duplicate stage identifier")
-    coverage = set()
+    coverage = set(pending)
     for mapping in [*physical.values(), *(s["requirements"] for s in stages)]:
         if not isinstance(mapping, list) or not mapping or set(mapping) - set(reqs):
             raise ValueError(f"Invalid requirement mapping: {mapping}")
@@ -39,6 +42,8 @@ def read_config(root):
     if coverage != set(reqs):
         raise ValueError(f"Unmapped requirements: {sorted(set(reqs) - coverage)}")
     for stage in stages:
+        if set(stage["requirements"]) & set(pending):
+            raise ValueError("A pending requirement must be removed from pending when its stage is configured")
         command, inputs = stage["command"], stage["inputs"]
         if not isinstance(command, list) or not command or not all(isinstance(x, str) for x in command):
             raise ValueError("Stage command must be an argument list")
@@ -123,6 +128,10 @@ def execute(root, mode):
                 if not requirements:
                     checks.append(check("configuration", [], "BLOCKED", "No requirements registered.",
                                         next_action="Register project requirements during adaptation."))
+                for key, action in cfg.get("pending_requirements", {}).items():
+                    checks.append(check("pending/" + key, [key], "BLOCKED",
+                                        "Verification evidence has not been implemented.",
+                                        next_action=action))
                 previous = {}
                 index_path = results / "full_index.json"
                 if mode == "audit" and index_path.exists():
