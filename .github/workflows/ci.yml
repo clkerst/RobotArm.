@@ -1,0 +1,62 @@
+name: Verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  test-system:
+    runs-on: ubuntu-24.04
+    outputs:
+      configured: ${{ steps.plan.outputs.configured }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: python -m pip install -r requirements.lock
+      - run: python scripts/run_ci.py --mode selftest
+      - id: plan
+        name: Validate plan and check for configured requirements
+        run: |
+          python - <<'PY'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from ci_support import sha256
+          from run_ci import BASELINE, CONFIG, read_config
+          root = Path.cwd()
+          if (root / BASELINE).read_text().split()[0] != sha256(root / CONFIG):
+              raise SystemExit("Verification plan differs from the frozen baseline")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print("configured=" + str(bool(read_config(root)["requirements"])).lower(), file=f)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-system-evidence
+          path: |
+            logs/
+            results/
+
+  verification:
+    needs: test-system
+    if: needs.test-system.outputs.configured == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: python -m pip install -r requirements.lock
+      - run: python scripts/run_ci.py --mode full
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence
+          path: |
+            logs/
+            results/

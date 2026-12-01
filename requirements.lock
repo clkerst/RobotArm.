@@ -1,0 +1,2 @@
+# Core verification uses Python 3.12 and its standard library.
+# Add pinned direct dependencies here when the project adopts them.
